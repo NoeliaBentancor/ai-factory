@@ -1,0 +1,16 @@
+{
+  "ollama": {
+    "base_url": "http://localhost:11434",
+    "default_model": "muse-coder:latest",
+    "fallback_model": "muse-glimmer-1.5:30b",
+    "timeout": 300,
+    "temperature": 0.2,
+    "num_ctx": 131072
+  },
+  "loops": {
+    "max_iterations": 5,
+    "max_same_error": 2,
+    "test_timeout": 120,
+    "plan_retries": 1
+  }
+}
