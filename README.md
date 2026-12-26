@@ -67,6 +67,20 @@ uv run factory build "una app CLI que convierte Celsius a Fahrenheit, con tests"
     --project ./mi-app --max-iterations 5
 ```
 
+## Skills de Pi
+
+Los flujos principales también son skills locales en `.agents/skills/`
+(la CLI sigue siendo la implementación; los skills solo la enrutan):
+
+```text
+/skill:spec   <idea>          # genera SPEC.md sin escribir código
+/skill:loop   <tarea>         # Build Loop: plan → código → tests → review → fix
+```
+
+También se invocan solos cuando la tarea encaja (p. ej. "hacé un spec
+de …", "construí … hasta que pasen los tests"). Fuera de Pi, usá
+los comandos `factory spec` / `factory build` de abajo.
+
 ## Comandos
 
 ```bash

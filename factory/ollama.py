@@ -113,6 +113,17 @@ class MockClient:
                     "Documentar el uso en el README",
                 ]
             })
+        elif "SPEC" in system:
+            content = (
+                "# Spec (mock)\n\n"
+                "## Goal\n\n" + user[:200] + "\n\n"
+                "## Scope\n\n- In: el comportamiento pedido.\n- Out: nada fuera de eso.\n\n"
+                "## Acceptance criteria\n\n- [ ] Funciona el caso feliz.\n\n"
+                "## Design\n\n- Ver proyecto existente.\n\n"
+                "## Edge cases\n\n- Entrada vacía.\n\n"
+                "## Tests\n\n- Test del caso feliz y del borde.\n\n"
+                "## Open questions\n\n- Ninguna.\n"
+            )
         elif "REVIEWER" in system:
             content = json.dumps({"issues": []})
         elif "CODER" in system:

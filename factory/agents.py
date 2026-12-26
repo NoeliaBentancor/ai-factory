@@ -26,6 +26,14 @@ clearly broken code. Reply with ONLY a JSON object:
 Use an empty list when the code looks fine. Do not invent style nitpicks.
 No markdown, no commentary."""
 
+SPEC_PROMPT = """You are the SPEC agent of a local code factory.
+Turn the user's idea into a concrete, buildable specification in Markdown.
+Use exactly these sections: # Title, ## Goal, ## Scope (in / out),
+## Acceptance criteria, ## Design (files, data, interfaces),
+## Edge cases, ## Tests, ## Open questions.
+Be specific and implementation-ready. Do not write code files.
+Reply with ONLY the Markdown spec, no preamble."""
+
 _JSON_BLOCK = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.DOTALL)
 
 
@@ -64,6 +72,17 @@ class Review:
     @property
     def ok(self) -> bool:
         return not self.issues
+
+
+def specify(client, model: str, task: str, context: str = "") -> str:
+    """Genera una spec en Markdown (solo planificación, sin escribir código)."""
+    user = f"Idea:\n{task}"
+    if context:
+        user += f"\n\nExisting project context:\n{context}"
+    result = client.chat(
+        [{"role": "system", "content": SPEC_PROMPT},
+         {"role": "user", "content": user}], model).content
+    return result.strip()
 
 
 def plan(client, model: str, task: str, retries: int = 1) -> PlannedTask:

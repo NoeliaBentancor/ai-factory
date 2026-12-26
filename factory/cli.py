@@ -8,10 +8,11 @@ import shutil
 import sys
 from pathlib import Path
 
+from . import agents
 from .config import Config
 from .loops import BuildLoop, ReviewLoop
 from .ollama import MockClient, OllamaClient, OllamaError
-from .project import scaffold
+from .project import safe_target, scaffold
 
 
 def _make_client(args, config: Config):
@@ -75,6 +76,36 @@ def cmd_chat(args) -> int:
     return 0
 
 
+def _project_context(project: Path) -> str:
+    """Lista breve de archivos del proyecto, para que la spec encaje en él."""
+    names = sorted(
+        str(p.relative_to(project)) for p in project.rglob("*")
+        if p.is_file() and not set(p.parts) & {".git", ".factory", ".venv", "node_modules", "__pycache__", ".pytest_cache"}
+    )
+    return "\n".join(names[:80])
+
+
+def cmd_spec(args) -> int:
+    project = _require_project(args.project)
+    target = safe_target(project, args.output)
+    if target is None:
+        sys.exit(f"❌ --output inválido (debe ser relativo, dentro del proyecto): {args.output}")
+    config = Config.load()
+    model = args.model or config.default_model
+    print(f"📝 Generando spec en {project} (modelo: {model})…")
+    try:
+        spec = agents.specify(_make_client(args, config), model, args.task,
+                              context=_project_context(project))
+    except OllamaError as exc:
+        sys.exit(f"❌ {exc}")
+    if not spec:
+        sys.exit("❌ El modelo devolvió una spec vacía.")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(spec + "\n")
+    print(f"✅ Spec escrita en {target}")
+    return 0
+
+
 def cmd_build(args) -> int:
     project = _require_project(args.project)
     config = Config.load()
@@ -125,6 +156,12 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("chat", help="Pregunta simple al modelo local")
     p.add_argument("prompt"); p.add_argument("--model"); p.add_argument("--mock", action="store_true")
     p.set_defaults(func=cmd_chat)
+
+    p = sub.add_parser("spec", help="Genera una SPEC.md sin escribir código")
+    p.add_argument("task"); p.add_argument("--project", required=True)
+    p.add_argument("--output", default="SPEC.md", help="Ruta relativa en el proyecto (default: SPEC.md)")
+    p.add_argument("--model"); p.add_argument("--mock", action="store_true")
+    p.set_defaults(func=cmd_spec)
 
     p = sub.add_parser("build", help="Corre el Build Loop sobre una tarea")
     p.add_argument("task"); p.add_argument("--project", required=True)
