@@ -69,8 +69,9 @@ uv run factory build "una app CLI que convierte Celsius a Fahrenheit, con tests"
 
 ## Skills de Pi
 
-Los flujos principales también son skills locales en `.agents/skills/`
-(la CLI sigue siendo la implementación; los skills solo la enrutan):
+Los flujos principales también son skills globales de Pi en
+`~/.agents/skills/` (la CLI sigue siendo la implementación; los skills
+solo la enrutan, con fallback nativo si `factory` no está disponible):
 
 ```text
 /skill:spec   <idea>          # genera SPEC.md sin escribir código
